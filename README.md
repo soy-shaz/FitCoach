@@ -4,6 +4,55 @@ FitCoach es la evolución de FitLog. Combina autenticación, rutinas manuales,
 rutinas generadas a partir de una API externa, registro de entrenamientos,
 seguimiento de progreso, consulta nutricional y persistencia en SQLite.
 
+## Problema que resuelve
+
+Muchas personas desean entrenar, pero no cuentan con una herramienta que les permita generar rutinas compatibles con su objetivo, el tiempo disponible y el equipo que tienen, además de registrar sus entrenamientos y visualizar su progreso en un solo lugar.
+
+FitCoach centraliza estas tareas en una única aplicación web utilizando información proveniente de APIs externas y almacenamiento local mediante SQLite.
+
+## Usuario objetivo
+
+- Personas que entrenan en gimnasio o en casa.
+- Usuarios que desean planificar sus rutinas.
+- Personas que quieren registrar sus entrenamientos y medir su progreso.
+- Usuarios interesados en consultar información nutricional de los alimentos.
+
+## APIs utilizadas
+
+FitCoach utiliza dos APIs externas:
+
+### 1. wger API
+
+Se utiliza para consultar ejercicios disponibles según el grupo muscular y el equipo seleccionado por el usuario.
+
+Endpoint utilizado:
+
+```text
+GET https://wger.de/api/v2/exerciseinfo/
+```
+
+### 2. USDA FoodData Central
+
+Se utiliza para consultar información nutricional de distintos alimentos.
+
+Endpoint utilizado:
+
+```text
+GET https://api.nal.usda.gov/fdc/v1/foods/search
+```
+
+## Flujo de datos
+
+1. El usuario inicia sesión.
+2. Selecciona objetivo, grupo muscular, equipo y duración.
+3. FitCoach consulta la API de wger.
+4. La respuesta JSON es validada y procesada.
+5. La aplicación genera una propuesta de rutina.
+6. El usuario puede guardarla en SQLite.
+7. Posteriormente registra sus entrenamientos.
+8. El módulo de progreso consulta SQLite y presenta la evolución del usuario.
+9. La sección de nutrición consulta la API de USDA para mostrar información alimentaria.
+
 ## Funciones
 
 - Registro de usuario.
