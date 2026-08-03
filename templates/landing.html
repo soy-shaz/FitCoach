@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitCoach · Entrena con intención</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="public-page">
+    <header class="public-nav">
+        <a class="brand" href="/">
+            <span class="brand-mark">FC</span>
+            <span><strong>FitCoach</strong><small>Entrenamiento y progreso</small></span>
+        </a>
+        <nav>
+            <a href="/login" class="nav-link">Iniciar sesión</a>
+            <a href="/register" class="button button-primary">Crear cuenta</a>
+        </nav>
+    </header>
+
+    <main class="landing">
+        <section class="landing-copy">
+            <span class="pill">Evolución de FitLog</span>
+            <h1>Planifica, registra y entiende tu progreso.</h1>
+            <p>
+                FitCoach integra rutinas manuales, recomendaciones construidas
+                con una API externa, seguimiento de entrenamientos, progreso
+                personal y consulta nutricional.
+            </p>
+            <div class="hero-actions">
+                <a href="/register" class="button button-primary button-large">Comenzar</a>
+                <a href="/login" class="button button-secondary button-large">Ya tengo cuenta</a>
+            </div>
+            <div class="feature-row">
+                <span>✓ Rutinas con wger</span>
+                <span>✓ Datos en SQLite</span>
+                <span>✓ Progreso por usuario</span>
+            </div>
+        </section>
+
+        <section class="product-preview">
+            <div class="preview-top">
+                <span>Resumen semanal</span>
+                <strong>FitCoach</strong>
+            </div>
+            <div class="preview-stats">
+                <article><small>Rutinas</small><strong>4</strong></article>
+                <article><small>Entrenamientos</small><strong>12</strong></article>
+                <article><small>Minutos</small><strong>485</strong></article>
+            </div>
+            <div class="preview-card">
+                <small>Rutina sugerida</small>
+                <h3>Tren inferior · Hipertrofia</h3>
+                <p>45 minutos · Semana normal</p>
+                <div class="progress-line"><span></span></div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard · FitCoach</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="app-page">
+    <aside class="sidebar">
+        <a class="brand brand-sidebar" href="/dashboard">
+            <span class="brand-mark">FC</span>
+            <span><strong>FitCoach</strong><small>Entrenamiento y progreso</small></span>
+        </a>
+
+        <nav class="sidebar-nav">
+            <button class="nav-item active" data-section="overview">Resumen</button>
+            <button class="nav-item" data-section="generator">Generar rutina</button>
+            <button class="nav-item" data-section="manual">Rutina manual</button>
+            <button class="nav-item" data-section="routines">Mis rutinas</button>
+            <button class="nav-item" data-section="training">Registrar entrenamiento</button>
+            <button class="nav-item" data-section="progress">Mi progreso</button>
+            <button class="nav-item" data-section="nutrition">Nutrición</button>
+        </nav>
+
+        <div class="sidebar-user">
+            <span class="avatar">{{ current_user_name[0]|upper }}</span>
+            <div><strong>{{ current_user_name }}</strong><small>{{ current_user_email }}</small></div>
+        </div>
+        <button id="logout-button" class="button button-ghost button-full">Cerrar sesión</button>
+    </aside>
+
+    <main class="dashboard-main">
+        <header class="mobile-header">
+            <button id="menu-toggle" class="icon-button">☰</button>
+            <strong>FitCoach</strong>
+        </header>
+
+        <section id="overview" class="app-section active">
+            <div class="page-heading">
+                <div>
+                    <span class="eyebrow">DASHBOARD</span>
+                    <h1>Hola, {{ current_user_name }} 👋</h1>
+                    <p>Este es el resumen de tu actividad registrada.</p>
+                </div>
+                <button class="button button-primary" data-open-section="generator">Generar nueva rutina</button>
+            </div>
+
+            <div class="stats-grid">
+                <article class="metric-card"><small>Rutinas guardadas</small><strong id="stat-workouts">0</strong></article>
+                <article class="metric-card"><small>Registros realizados</small><strong id="stat-logs">0</strong></article>
+                <article class="metric-card"><small>Minutos entrenados</small><strong id="stat-minutes">0</strong></article>
+                <article class="metric-card"><small>Peso máximo</small><strong id="stat-max-weight">0 kg</strong></article>
+            </div>
+
+            <div class="dashboard-grid">
+                <article class="panel">
+                    <div class="panel-heading">
+                        <div><h2>Rutinas recientes</h2><p>Últimas rutinas guardadas.</p></div>
+                        <button class="text-button" data-open-section="routines">Ver todas</button>
+                    </div>
+                    <div id="recent-workouts" class="compact-list"></div>
+                </article>
+
+                <article class="panel">
+                    <h2>Acciones rápidas</h2>
+                    <div class="quick-actions">
+                        <button data-open-section="manual">＋ Crear manual</button>
+                        <button data-open-section="training">✓ Registrar entrenamiento</button>
+                        <button data-open-section="progress">↗ Revisar progreso</button>
+                        <button data-open-section="nutrition">⌕ Consultar alimento</button>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section id="generator" class="app-section">
+            <div class="page-heading">
+                <div><span class="eyebrow">WGER API</span><h1>Generar rutina</h1><p>FitCoach filtra ejercicios compatibles y construye una propuesta editable.</p></div>
+            </div>
+
+            <div class="two-column">
+                <form id="generator-form" class="panel form-panel">
+                    <label>Nombre de la rutina<input id="gen-name" value="Rutina generada" required></label>
+                    <div class="form-grid">
+                        <label>Objetivo
+                            <select id="gen-goal">
+                                <option>Hipertrofia</option><option>Fuerza</option>
+                                <option>Resistencia</option><option>Movilidad</option>
+                            </select>
+                        </label>
+                        <label>Grupo muscular
+                            <select id="gen-muscle">
+                                <option value="chest">Pecho</option><option value="back">Espalda</option>
+                                <option value="legs">Piernas</option><option value="shoulders">Hombros</option>
+                                <option value="arms">Brazos</option><option value="abs">Abdomen</option>
+                            </select>
+                        </label>
+                        <label>Equipo
+                            <select id="gen-equipment">
+                                <option value="">Cualquier equipo</option>
+                                <option value="bodyweight">Peso corporal</option>
+                                <option value="dumbbell">Mancuernas</option>
+                                <option value="barbell">Barra</option>
+                                <option value="machine">Máquina o cable</option>
+                                <option value="kettlebell">Kettlebell</option>
+                            </select>
+                        </label>
+                        <label>Duración
+                            <select id="gen-duration">
+                                <option value="20">20 minutos</option><option value="30">30 minutos</option>
+                                <option value="45" selected>45 minutos</option><option value="60">60 minutos</option>
+                            </select>
+                        </label>
+                        <label>Día
+                            <select id="gen-day">
+                                <option>Día 1</option><option>Día 2</option><option>Día 3</option><option>Día 4</option>
+                            </select>
+                        </label>
+                        <label>Ciclo
+                            <select id="gen-cycle">
+                                <option>Normal</option><option>Descarga</option><option>Recarga</option>
+                            </select>
+                        </label>
+                    </div>
+                    <button class="button button-primary button-full" type="submit">Consultar API y generar</button>
+                    <p id="generator-message" class="message"></p>
+                </form>
+
+                <article class="panel">
+                    <div class="panel-heading">
+                        <div><h2>Propuesta</h2><p>Puedes revisar el resultado antes de guardarlo.</p></div>
+                    </div>
+                    <div id="generated-summary" class="routine-summary empty-state">Aún no se ha generado una rutina.</div>
+                    <div id="generated-exercises" class="exercise-results"></div>
+                    <button id="save-generated" class="button button-primary button-full hidden">Guardar en SQLite</button>
+                </article>
+            </div>
+        </section>
+
+        <section id="manual" class="app-section">
+            <div class="page-heading"><div><span class="eyebrow">FITLOG</span><h1>Crear rutina manual</h1><p>Conserva la función original para diseñar tu propia rutina.</p></div></div>
+            <form id="manual-form" class="panel form-panel wide-panel">
+                <input type="hidden" id="manual-workout-id">
+                <div class="form-grid">
+                    <label>Nombre<input id="manual-name" placeholder="Día 1 - Tren inferior" required></label>
+                    <label>Día<select id="manual-day"><option>Día 1</option><option>Día 2</option><option>Día 3</option><option>Día 4</option></select></label>
+                    <label>Objetivo<select id="manual-goal"><option>Personalizado</option><option>Hipertrofia</option><option>Fuerza</option><option>Resistencia</option></select></label>
+                    <label>Ciclo<select id="manual-cycle"><option>Normal</option><option>Descarga</option><option>Recarga</option></select></label>
+                    <label>Duración<input id="manual-duration" type="number" value="45" min="1" max="240"></label>
+                </div>
+
+                <div class="builder-box">
+                    <h3>Agregar ejercicio</h3>
+                    <div class="builder-grid">
+                        <input id="manual-exercise-name" placeholder="Ejercicio">
+                        <input id="manual-sets" type="number" placeholder="Series" min="1" value="3">
+                        <input id="manual-reps" placeholder="Repeticiones" value="10-12">
+                        <input id="manual-rest" type="number" placeholder="Descanso" min="0" value="60">
+                        <button id="add-manual-exercise" class="button button-secondary" type="button">Agregar</button>
+                    </div>
+                    <div id="manual-exercise-list" class="exercise-results"></div>
+                </div>
+
+                <button class="button button-primary" type="submit">Guardar rutina manual</button>
+                <button id="cancel-edit" class="button button-ghost hidden" type="button">Cancelar edición</button>
+                <p id="manual-message" class="message"></p>
+            </form>
+        </section>
+
+        <section id="routines" class="app-section">
+            <div class="page-heading"><div><span class="eyebrow">BIBLIOTECA</span><h1>Mis rutinas</h1><p>Rutinas manuales y generadas con API.</p></div></div>
+            <div id="workout-list" class="workout-grid"></div>
+        </section>
+
+        <section id="training" class="app-section">
+            <div class="page-heading"><div><span class="eyebrow">REGISTRO</span><h1>Registrar entrenamiento</h1><p>Guarda el resultado real de una sesión.</p></div></div>
+            <form id="training-form" class="panel form-panel">
+                <label>Rutina<select id="training-workout"></select></label>
+                <div class="form-grid">
+                    <label>Fecha<input id="training-date" type="date" required></label>
+                    <label>Ejercicio<select id="training-exercise"></select></label>
+                    <label>Peso utilizado (kg)<input id="training-weight" type="number" step="0.1" min="0" required></label>
+                    <label>Repeticiones reales<input id="training-reps" type="number" min="1" required></label>
+                    <label>Duración de la sesión<input id="training-duration" type="number" min="0" value="45"></label>
+                </div>
+                <label>Notas<textarea id="training-notes" placeholder="Energía, técnica, ajustes para la próxima sesión..."></textarea></label>
+                <button class="button button-primary" type="submit">Guardar registro</button>
+                <p id="training-message" class="message"></p>
+            </form>
+        </section>
+
+        <section id="progress" class="app-section">
+            <div class="page-heading"><div><span class="eyebrow">ANÁLISIS</span><h1>Mi progreso</h1><p>Filtra por ejercicio y fechas para observar cambios.</p></div></div>
+
+            <form id="progress-form" class="panel filter-panel">
+                <label>Ejercicio<input id="filter-exercise" placeholder="Ejemplo: Sentadilla"></label>
+                <label>Desde<input id="filter-from" type="date"></label>
+                <label>Hasta<input id="filter-to" type="date"></label>
+                <button class="button button-primary" type="submit">Aplicar filtro</button>
+            </form>
+
+            <div class="stats-grid">
+                <article class="metric-card"><small>Peso inicial</small><strong id="progress-initial">—</strong></article>
+                <article class="metric-card"><small>Peso actual</small><strong id="progress-current">—</strong></article>
+                <article class="metric-card metric-highlight"><small>Diferencia</small><strong id="progress-difference">—</strong></article>
+                <article class="metric-card"><small>Minutos</small><strong id="progress-minutes">0</strong></article>
+            </div>
+
+            <article class="panel">
+                <h2>Histórico de peso</h2>
+                <div id="progress-chart" class="bar-chart"></div>
+            </article>
+
+            <article class="panel table-panel">
+                <div class="table-scroll">
+                    <table>
+                        <thead><tr><th>Fecha</th><th>Rutina</th><th>Ejercicio</th><th>Peso</th><th>Reps</th><th>Duración</th><th></th></tr></thead>
+                        <tbody id="history-table"></tbody>
+                    </table>
+                </div>
+            </article>
+        </section>
+
+        <section id="nutrition" class="app-section">
+            <div class="page-heading"><div><span class="eyebrow">USDA FOODDATA CENTRAL</span><h1>Explorador nutricional</h1><p>Consulta información reportada para distintos alimentos.</p></div></div>
+            <form id="nutrition-form" class="panel search-panel">
+                <input id="food-query" placeholder="Ejemplo: chicken breast" minlength="2" required>
+                <button class="button button-primary" type="submit">Buscar alimento</button>
+            </form>
+            <p id="nutrition-message" class="message"></p>
+            <div id="nutrition-results" class="nutrition-grid"></div>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
