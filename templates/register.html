@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Crear cuenta · FitCoach</title>
+    <title>Crear cuenta Â· FitCoach</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
 </head>
 <body class="auth-page">
@@ -13,13 +13,13 @@
                 <span class="brand-mark">FC</span>
                 <span><strong>FitCoach</strong><small>Entrenamiento y progreso</small></span>
             </a>
-            <h1>Convierte cada registro en información útil.</h1>
+            <h1>Convierte cada registro en informaciÃ³n Ãºtil.</h1>
             <p>Crea una cuenta para mantener rutinas y progreso separados por usuario.</p>
         </section>
 
         <section class="auth-card">
             <h2>Crear cuenta</h2>
-            <p class="muted">Tus datos se almacenarán en la base SQLite del proyecto.</p>
+            <p class="muted">Tus datos se almacenarÃ¡n de forma segura en tu cuenta.</p>
             <form id="register-form">
                 <label>Nombre
                     <input id="name" type="text" autocomplete="name" minlength="2" required>
@@ -27,18 +27,20 @@
                 <label>Correo
                     <input id="email" type="email" autocomplete="email" required>
                 </label>
-                <label>Contraseña
+                <label>ContraseÃ±a
                     <input id="password" type="password" autocomplete="new-password" minlength="6" required>
                 </label>
-                <label>Confirmar contraseña
+                <label>Confirmar contraseÃ±a
                     <input id="confirm-password" type="password" autocomplete="new-password" minlength="6" required>
                 </label>
                 <button class="button button-primary button-full" type="submit">Crear cuenta</button>
             </form>
             <p id="auth-message" class="message" aria-live="polite"></p>
-            <p class="auth-footer">¿Ya tienes cuenta? <a href="/login">Iniciar sesión</a></p>
+            <p class="auth-footer">Â¿Ya tienes cuenta? <a href="/login">Iniciar sesiÃ³n</a></p>
         </section>
     </main>
     <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
 </body>
 </html>
+
+

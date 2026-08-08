@@ -1,14 +1,14 @@
 # FitCoach integrado
 
 FitCoach es la evolución de FitLog. Combina autenticación, rutinas manuales,
-rutinas generadas a partir de una API externa, registro de entrenamientos,
-seguimiento de progreso, consulta nutricional y persistencia en SQLite.
+rutinas generadas a partir de APIs externas, registro de entrenamientos,
+seguimiento de progreso, consulta nutricional y persistencia en PostgreSQL mediante Supabase.
 
 ## Problema que resuelve
 
 Muchas personas desean entrenar, pero no cuentan con una herramienta que les permita generar rutinas compatibles con su objetivo, el tiempo disponible y el equipo que tienen, además de registrar sus entrenamientos y visualizar su progreso en un solo lugar.
 
-FitCoach centraliza estas tareas en una única aplicación web utilizando información proveniente de APIs externas y almacenamiento local mediante SQLite.
+FitCoach centraliza estas tareas en una única aplicación web utilizando información proveniente de APIs externas y almacenamiento persistente mediante PostgreSQL alojado en Supabase.
 
 ## Usuario objetivo
 
@@ -43,15 +43,15 @@ GET https://api.nal.usda.gov/fdc/v1/foods/search
 
 ## Flujo de datos
 
-1. El usuario inicia sesión.
+1. El usuario crea una cuenta o inicia sesión.
 2. Selecciona objetivo, grupo muscular, equipo y duración.
 3. FitCoach consulta la API de wger.
 4. La respuesta JSON es validada y procesada.
 5. La aplicación genera una propuesta de rutina.
-6. El usuario puede guardarla en SQLite.
+6. El usuario puede guardar la rutina en PostgreSQL mediante Supabase.
 7. Posteriormente registra sus entrenamientos.
-8. El módulo de progreso consulta SQLite y presenta la evolución del usuario.
-9. La sección de nutrición consulta la API de USDA para mostrar información alimentaria.
+8. El módulo de progreso consulta la información almacenada en Supabase y presenta la evolución del usuario.
+9. La sección de nutrición consulta la API de USDA FoodData Central para mostrar información alimentaria.
 
 ## Funciones
 
@@ -66,9 +66,10 @@ GET https://api.nal.usda.gov/fdc/v1/foods/search
 - Registro de peso, repeticiones, duración y notas.
 - Progreso por ejercicio y rango de fechas.
 - Consulta nutricional mediante USDA FoodData Central.
-- Datos separados por usuario en SQLite.
+- Persistencia de información mediante Supabase PostgreSQL.
+- Datos separados por usuario.
 
-## APIs utilizadas
+## Integración con APIs
 
 ### wger
 
@@ -86,24 +87,38 @@ usuario.
 GET https://api.nal.usda.gov/fdc/v1/foods/search
 ```
 
-Permite buscar alimentos y mostrar nutrientes disponibles.
+Permite buscar alimentos y mostrar los nutrientes disponibles.
 
 ## Base de datos
 
-SQLite crea:
+FitCoach utiliza PostgreSQL mediante Supabase para almacenar la información de forma persistente.
 
-```text
-instance/fitcoach.db
+La conexión se realiza desde el backend Flask mediante `psycopg` y una cadena de conexión almacenada como variable de entorno. Las credenciales reales no se incluyen en el repositorio.
+
+La base de datos contiene cuatro tablas principales:
+
+- `users`: almacena los usuarios registrados, incluyendo el hash de sus contraseñas.
+- `workouts`: almacena las rutinas creadas o generadas por cada usuario.
+- `workout_exercises`: almacena los ejercicios asociados a cada rutina.
+- `training_logs`: almacena los registros de entrenamiento y progreso.
+
+Las tablas utilizan claves primarias y foráneas para mantener las relaciones entre usuarios, rutinas, ejercicios y registros de entrenamiento.
+
+## Variables de entorno
+
+El proyecto utiliza variables de entorno para evitar almacenar credenciales o información sensible directamente en el código.
+
+El archivo `.env.example` documenta las variables necesarias sin incluir valores reales:
+
+```env
+SECRET_KEY=
+USDA_API_KEY=
+DATABASE_URL=
 ```
 
-Tablas:
+El archivo `.env` contiene los valores reales utilizados en el entorno local y está excluido del repositorio mediante `.gitignore`.
 
-- `users`
-- `workouts`
-- `workout_exercises`
-- `training_logs`
-
-## Instalación
+## Instalación local
 
 En PowerShell:
 
@@ -112,6 +127,11 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 Copy-Item .env.example .env
+```
+
+Completar las variables correspondientes en `.env` y ejecutar:
+
+```powershell
 python main.py
 ```
 
@@ -121,53 +141,129 @@ Abrir:
 http://127.0.0.1:5000
 ```
 
-## Reiniciar la base de datos
+## Persistencia de datos
 
-Durante esta etapa académica, si cambia el esquema y todavía no hay datos
-importantes:
+Los datos ya no dependen de una base de datos local.
 
-1. Detener Flask con `Ctrl + C`.
-2. Eliminar `instance/fitcoach.db`.
-3. Ejecutar nuevamente `python main.py`.
+PostgreSQL se encuentra alojado en Supabase, por lo que los usuarios, rutinas y registros permanecen almacenados independientemente de la ejecución local de Flask.
 
-La aplicación recreará las tablas automáticamente.
+Esto permite utilizar la misma base de datos desde un ambiente de producción.
+
+## Buenas prácticas de DevOps
+
+El proyecto aplica las siguientes prácticas:
+
+- Uso de Git y GitHub para control de versiones.
+- Commits descriptivos para documentar cambios relevantes.
+- Dependencias declaradas en `requirements.txt`.
+- Uso de `.env.example` para documentar las variables requeridas.
+- Separación de credenciales mediante variables de entorno.
+- Exclusión de `.env` mediante `.gitignore`.
+- Separación entre código, servicios, templates y archivos estáticos.
+- Documentación de instalación y ejecución mediante este `README.md`.
+- Base de datos externa preparada para un ambiente de producción.
+
+## Buenas prácticas de SecOps
+
+FitCoach aplica medidas básicas de seguridad:
+
+- Las credenciales reales no se almacenan en GitHub.
+- La conexión a PostgreSQL se configura mediante `DATABASE_URL`.
+- La API key de USDA se administra mediante una variable de entorno.
+- `SECRET_KEY` se administra mediante una variable de entorno.
+- Las contraseñas de los usuarios se almacenan mediante hash y no como texto plano.
+- Las consultas a la base de datos utilizan parámetros en lugar de concatenar directamente entradas del usuario.
+- Las sesiones utilizan cookies `HttpOnly`.
+- Los datos se encuentran asociados al usuario autenticado.
+- Se realizan validaciones básicas sobre las entradas recibidas.
+- Los mensajes mostrados al usuario evitan exponer detalles internos innecesarios.
 
 ## Evidencia para la actividad
 
-1. Crear una cuenta.
-2. Iniciar sesión.
-3. Generar una rutina con wger.
-4. Mostrar el JSON en `/api/exercises?muscle=chest`.
-5. Guardar la rutina.
-6. Crear una rutina manual.
-7. Registrar un entrenamiento.
-8. Abrir la sección de progreso.
-9. Recargar y demostrar persistencia en SQLite.
-10. Consultar un alimento con USDA.
-11. Mostrar `.env.example` y `.gitignore`.
+Para demostrar el funcionamiento del proyecto:
+
+1. Mostrar el repositorio en GitHub.
+2. Mostrar `.gitignore` y verificar que `.env` no se encuentra versionado.
+3. Mostrar `.env.example` sin revelar credenciales reales.
+4. Crear una cuenta desde FitCoach.
+5. Comprobar la creación del usuario en la tabla `users` de Supabase.
+6. Iniciar sesión.
+7. Generar una rutina utilizando la API de wger.
+8. Guardar la rutina.
+9. Comprobar la información almacenada en Supabase.
+10. Crear una rutina manual.
+11. Registrar un entrenamiento.
+12. Abrir la sección de progreso.
+13. Recargar la aplicación y demostrar la persistencia de la información.
+14. Consultar un alimento mediante USDA FoodData Central.
+15. Mostrar el despliegue público de la aplicación.
 
 ## Arquitectura
 
 ```text
-Usuario
-   |
-   v
-HTML + CSS + JavaScript
-   |
-   v
-Backend Flask
-   |------------------------------|
-   v                              v
-wger API                    USDA FoodData Central
-   |
-   v
-Procesamiento de FitCoach
-   |
-   v
-SQLite
+                         +----------------------+
+                         |       Usuario        |
+                         +----------+-----------+
+                                    |
+                                    v
+                         +----------------------+
+                         | HTML + CSS + JS       |
+                         | Frontend FitCoach     |
+                         +----------+-----------+
+                                    |
+                                    v
+                         +----------------------+
+                         |    Backend Flask     |
+                         +----+-------------+---+
+                              |             |
+                +-------------+             +----------------+
+                |                                            |
+                v                                            v
+        +---------------+                          +--------------------+
+        |   wger API    |                          | USDA FoodData      |
+        |   Ejercicios  |                          | Central API        |
+        +---------------+                          +--------------------+
+                |                                            |
+                +-------------------+------------------------+
+                                    |
+                                    v
+                         +----------------------+
+                         | Procesamiento        |
+                         |     FitCoach         |
+                         +----------+-----------+
+                                    |
+                                    v
+                         +----------------------+
+                         | Supabase PostgreSQL  |
+                         | Persistencia de datos|
+                         +----------------------+
 ```
+
+## Tecnologías utilizadas
+
+- Python
+- Flask
+- HTML
+- CSS
+- JavaScript
+- PostgreSQL
+- Supabase
+- psycopg
+- python-dotenv
+- requests
+- Git
+- GitHub
+
+## Despliegue en producción
+
+La aplicación será desplegada en Vercel y utilizará Supabase PostgreSQL como servicio externo de base de datos.
+
+Las variables sensibles necesarias para producción se configurarán directamente en el entorno de Vercel y no serán almacenadas en el repositorio.
+
+### Enlace de producción
+
+El enlace público de Vercel se agregará en esta sección una vez completado el despliegue.
 
 ## Nota
 
-Es un prototipo académico. No reemplaza asesoría profesional médica,
-nutricional o de entrenamiento.
+FitCoach es un prototipo académico desarrollado con fines educativos. La información presentada por la aplicación no reemplaza asesoría profesional médica, nutricional o de entrenamiento.

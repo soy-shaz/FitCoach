@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Iniciar sesión · FitCoach</title>
+    <title>Iniciar sesiÃ³n Â· FitCoach</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
 </head>
 <body class="auth-page">
@@ -13,26 +13,28 @@
                 <span class="brand-mark">FC</span>
                 <span><strong>FitCoach</strong><small>Entrenamiento y progreso</small></span>
             </a>
-            <h1>Tu entrenamiento continúa aquí.</h1>
-            <p>Accede a tus rutinas, registros y métricas guardadas en SQLite.</p>
+            <h1>Tu entrenamiento continÃºa aquÃ­.</h1>
+            <p>Accede a tus rutinas, registros y mÃ©tricas guardadas en tu cuenta.</p>
         </section>
 
         <section class="auth-card">
-            <h2>Iniciar sesión</h2>
+            <h2>Iniciar sesiÃ³n</h2>
             <p class="muted">Ingresa con tu cuenta de FitCoach.</p>
             <form id="login-form">
                 <label>Correo
                     <input id="email" type="email" autocomplete="email" required>
                 </label>
-                <label>Contraseña
+                <label>ContraseÃ±a
                     <input id="password" type="password" autocomplete="current-password" required>
                 </label>
                 <button class="button button-primary button-full" type="submit">Entrar</button>
             </form>
             <p id="auth-message" class="message" aria-live="polite"></p>
-            <p class="auth-footer">¿No tienes cuenta? <a href="/register">Crear cuenta</a></p>
+            <p class="auth-footer">Â¿No tienes cuenta? <a href="/register">Crear cuenta</a></p>
         </section>
     </main>
     <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
 </body>
 </html>
+
+

@@ -1,4 +1,4 @@
-const state = {
+﻿const state = {
     workouts: [],
     generatedWorkout: null,
     manualExercises: [],
@@ -18,9 +18,9 @@ async function requestJson(url, options = {}) {
     const data = await response.json().catch(() => ({}));
     if (response.status === 401) {
         window.location.href = "/login";
-        throw new Error("Debe iniciar sesión.");
+        throw new Error("Debe iniciar sesiÃ³n.");
     }
-    if (!response.ok) throw new Error(data.error || "Ocurrió un error inesperado.");
+    if (!response.ok) throw new Error(data.error || "OcurriÃ³ un error inesperado.");
     return data;
 }
 
@@ -66,12 +66,12 @@ async function loadDashboard() {
             <div class="compact-item">
                 <div>
                     <strong>${escapeHtml(workout.name)}</strong>
-                    <small>${escapeHtml(workout.goal)} · ${workout.duration_minutes} min · ${escapeHtml(workout.cycle)}</small>
+                    <small>${escapeHtml(workout.goal)} Â· ${workout.duration_minutes} min Â· ${escapeHtml(workout.cycle)}</small>
                 </div>
                 <span class="source-badge">${workout.source === "api" ? "API" : "Manual"}</span>
             </div>
         `).join("")
-        : `<div class="empty-state">Aún no tienes rutinas guardadas.</div>`;
+        : `<div class="empty-state">AÃºn no tienes rutinas guardadas.</div>`;
 }
 
 function workoutRules(goal, cycle) {
@@ -152,15 +152,15 @@ function renderGeneratedWorkout() {
     qs("#generated-summary").classList.remove("empty-state");
     qs("#generated-summary").innerHTML = `
         <strong>${escapeHtml(workout.name)}</strong>
-        <span>${escapeHtml(workout.goal)} · ${workout.duration_minutes} min · ${escapeHtml(workout.cycle)}</span>
+        <span>${escapeHtml(workout.goal)} Â· ${workout.duration_minutes} min Â· ${escapeHtml(workout.cycle)}</span>
     `;
     qs("#generated-exercises").innerHTML = workout.exercises.map((exercise, index) => `
         <article class="exercise-card">
             <span class="exercise-number">${String(index + 1).padStart(2, "0")}</span>
             <div>
                 <h3>${escapeHtml(exercise.name)}</h3>
-                <p><strong>${exercise.sets} series</strong> · ${escapeHtml(exercise.repetitions)} reps · ${exercise.rest_seconds}s descanso</p>
-                <small>${escapeHtml(exercise.equipment || "Sin equipo")} · ${escapeHtml(exercise.muscles)}</small>
+                <p><strong>${exercise.sets} series</strong> Â· ${escapeHtml(exercise.repetitions)} reps Â· ${exercise.rest_seconds}s descanso</p>
+                <small>${escapeHtml(exercise.equipment || "Sin equipo")} Â· ${escapeHtml(exercise.muscles)}</small>
             </div>
         </article>
     `).join("");
@@ -175,7 +175,7 @@ qs("#save-generated").addEventListener("click", async () => {
             headers: {"Content-Type": "application/json"},
             body: JSON.stringify(state.generatedWorkout),
         });
-        showMessage(qs("#generator-message"), "Rutina guardada correctamente en SQLite.");
+        showMessage(qs("#generator-message"), "Rutina guardada correctamente.");
         await loadDashboard();
     } catch (error) {
         showMessage(qs("#generator-message"), error.message, true);
@@ -215,9 +215,9 @@ function renderManualExercises() {
                 <span class="exercise-number">${String(index + 1).padStart(2, "0")}</span>
                 <div>
                     <h3>${escapeHtml(exercise.name)}</h3>
-                    <p>${exercise.sets} series · ${escapeHtml(exercise.repetitions)} reps · ${exercise.rest_seconds}s</p>
+                    <p>${exercise.sets} series Â· ${escapeHtml(exercise.repetitions)} reps Â· ${exercise.rest_seconds}s</p>
                 </div>
-                <button class="icon-button danger-text" type="button" data-remove-manual="${index}">×</button>
+                <button class="icon-button danger-text" type="button" data-remove-manual="${index}">Ã—</button>
             </article>
         `).join("")
         : `<div class="empty-state">Agrega al menos un ejercicio.</div>`;
@@ -291,19 +291,19 @@ async function loadWorkouts() {
             <article class="workout-card">
                 <div class="workout-card-top">
                     <span class="source-badge">${workout.source === "api" ? "Generada con API" : "Manual"}</span>
-                    <button class="icon-button danger-text" data-delete-workout="${workout.id}">×</button>
+                    <button class="icon-button danger-text" data-delete-workout="${workout.id}">Ã—</button>
                 </div>
                 <h2>${escapeHtml(workout.name)}</h2>
-                <p>${escapeHtml(workout.day_label)} · ${escapeHtml(workout.goal)} · ${workout.duration_minutes} min</p>
+                <p>${escapeHtml(workout.day_label)} Â· ${escapeHtml(workout.goal)} Â· ${workout.duration_minutes} min</p>
                 <div class="tag-row"><span>${escapeHtml(workout.cycle)}</span><span>${workout.exercises.length} ejercicios</span></div>
-                <ol>${workout.exercises.map((exercise) => `<li>${escapeHtml(exercise.name)} — ${exercise.sets} × ${escapeHtml(exercise.repetitions)}</li>`).join("")}</ol>
+                <ol>${workout.exercises.map((exercise) => `<li>${escapeHtml(exercise.name)} â€” ${exercise.sets} Ã— ${escapeHtml(exercise.repetitions)}</li>`).join("")}</ol>
                 <div class="card-actions">
                     <button class="button button-secondary" data-register-workout="${workout.id}">Registrar</button>
                     ${workout.source === "manual" ? `<button class="button button-ghost" data-edit-workout="${workout.id}">Editar</button>` : ""}
                 </div>
             </article>
         `).join("")
-        : `<div class="empty-state wide-empty">Todavía no tienes rutinas guardadas.</div>`;
+        : `<div class="empty-state wide-empty">TodavÃ­a no tienes rutinas guardadas.</div>`;
 
     qsa("[data-delete-workout]").forEach((button) =>
         button.addEventListener("click", () => deleteWorkout(Number(button.dataset.deleteWorkout)))
@@ -320,7 +320,7 @@ async function loadWorkouts() {
 }
 
 async function deleteWorkout(id) {
-    if (!confirm("¿Eliminar esta rutina?")) return;
+    if (!confirm("Â¿Eliminar esta rutina?")) return;
     await requestJson(`/api/workouts/${id}`, {method: "DELETE"});
     await loadWorkouts();
     await loadDashboard();
@@ -357,7 +357,7 @@ async function prepareTrainingForm(selectedWorkoutId = null) {
     const select = qs("#training-workout");
 
     select.innerHTML = state.workouts.length
-        ? state.workouts.map((workout) => `<option value="${workout.id}">${escapeHtml(workout.name)} · ${escapeHtml(workout.day_label)}</option>`).join("")
+        ? state.workouts.map((workout) => `<option value="${workout.id}">${escapeHtml(workout.name)} Â· ${escapeHtml(workout.day_label)}</option>`).join("")
         : `<option value="">Primero crea una rutina</option>`;
 
     if (selectedWorkoutId) select.value = String(selectedWorkoutId);
@@ -378,7 +378,7 @@ qs("#training-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     const workout = state.workouts.find((item) => item.id === Number(qs("#training-workout").value));
     if (!workout) {
-        showMessage(qs("#training-message"), "Primero selecciona una rutina válida.", true);
+        showMessage(qs("#training-message"), "Primero selecciona una rutina vÃ¡lida.", true);
         return;
     }
 
@@ -397,7 +397,7 @@ qs("#training-form").addEventListener("submit", async (event) => {
                 notes: qs("#training-notes").value.trim(),
             }),
         });
-        showMessage(qs("#training-message"), "Entrenamiento registrado en SQLite.");
+        showMessage(qs("#training-message"), "Entrenamiento registrado correctamente.");
         qs("#training-weight").value = "";
         qs("#training-reps").value = "";
         qs("#training-notes").value = "";
@@ -424,9 +424,9 @@ async function loadProgress() {
     const data = await requestJson(`/api/training-logs?${params}`);
     const summary = data.summary;
 
-    qs("#progress-initial").textContent = summary.initial_weight === null ? "—" : `${summary.initial_weight.toFixed(1)} kg`;
-    qs("#progress-current").textContent = summary.current_weight === null ? "—" : `${summary.current_weight.toFixed(1)} kg`;
-    qs("#progress-difference").textContent = summary.difference === null ? "—" : `${summary.difference >= 0 ? "+" : ""}${summary.difference.toFixed(1)} kg`;
+    qs("#progress-initial").textContent = summary.initial_weight === null ? "â€”" : `${summary.initial_weight.toFixed(1)} kg`;
+    qs("#progress-current").textContent = summary.current_weight === null ? "â€”" : `${summary.current_weight.toFixed(1)} kg`;
+    qs("#progress-difference").textContent = summary.difference === null ? "â€”" : `${summary.difference >= 0 ? "+" : ""}${summary.difference.toFixed(1)} kg`;
     qs("#progress-minutes").textContent = summary.total_minutes;
 
     renderProgressChart(data.results);
@@ -462,7 +462,7 @@ function renderHistoryTable(logs) {
                 <td>${Number(log.weight_kg).toFixed(1)} kg</td>
                 <td>${log.repetitions}</td>
                 <td>${log.duration_minutes} min</td>
-                <td><button class="icon-button danger-text" data-delete-log="${log.id}">×</button></td>
+                <td><button class="icon-button danger-text" data-delete-log="${log.id}">Ã—</button></td>
             </tr>
         `).join("")
         : `<tr><td colspan="7">No hay registros para mostrar.</td></tr>`;
@@ -491,7 +491,7 @@ qs("#nutrition-form").addEventListener("submit", async (event) => {
                 <h3>${escapeHtml(food.description)}</h3>
                 <div class="nutrient-grid">
                     <span><strong>${food.calories_kcal ?? "N/D"}</strong><small>kcal</small></span>
-                    <span><strong>${food.protein_g ?? "N/D"} g</strong><small>Proteína</small></span>
+                    <span><strong>${food.protein_g ?? "N/D"} g</strong><small>ProteÃ­na</small></span>
                     <span><strong>${food.carbohydrates_g ?? "N/D"} g</strong><small>Carbohidratos</small></span>
                     <span><strong>${food.fat_g ?? "N/D"} g</strong><small>Grasa</small></span>
                 </div>
@@ -517,3 +517,4 @@ function formatDate(value) {
 
 renderManualExercises();
 loadDashboard();
+
